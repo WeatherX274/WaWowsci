@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบ - วิทยาการคำนวณ ม.4</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .quiz-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question-box {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            padding: 1rem;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            background: white;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-main);
+            font-size: 1rem;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background: #f8f9fa;
+        }
+
+        .option-btn.selected {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .option-btn.correct {
+            background: #2ecc71;
+            color: white;
+            border-color: #2ecc71;
+        }
+
+        .option-btn.wrong {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        .score-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* Hidden by default */
+        #quiz-game,
+        #quiz-result {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <i class="fas fa-code"></i> CompSci M.4
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">หน้าแรก</a></li>
+            <li><a href="lessons.html">บทเรียน</a></li>
+            <li><a href="quiz.html" class="active">แบบทดสอบ</a></li>
+            <li><a href="references.html">แหล่งอ้างอิง</a></li>
+        </ul>
+    </nav>
+
+    <div class="container" style="margin-top: 100px;">
+
+        <!-- Start Screen -->
+        <div id="quiz-start" class="text-center"
+            style="max-width: 600px; margin: 0 auto; padding: 3rem; background: white; border-radius: 20px; box-shadow: var(--shadow);">
+            <i class="fas fa-clipboard-check"
+                style="font-size: 5rem; color: var(--primary-color); margin-bottom: 2rem;"></i>
+            <h1 class="mb-2">แบบทดสอบวัดความรู้</h1>
+            <p style="margin-bottom: 2rem;">เลือกบทเรียนที่ต้องการทดสอบความรู้</p>
+
+            <div style="margin-bottom: 2rem;">
+                <select id="chapter-select"
+                    style="padding: 10px 20px; font-size: 1rem; border-radius: 5px; border: 2px solid #eee; width: 100%;">
+                    <option value="1">บทที่ 1: แนวคิดเชิงคำนวณ (20 ข้อ)</option>
+                    <option value="2">บทที่ 2: การแก้ปัญหา (20 ข้อ)</option>
+                    <option value="3">บทที่ 3: การพัฒนาโครงงาน (20 ข้อ)</option>
+                    <option value="all">รวมทุกบท (60 ข้อ)</option>
+                </select>
+            </div>
+
+            <button id="start-btn" class="btn btn-primary" style="width: 100%;">เริ่มทำแบบทดสอบ</button>
+        </div>
+
+        <!-- Quiz Game -->
+        <div id="quiz-game" class="quiz-container">
+            <div class="quiz-header">
+                <div>
+                    <span style="font-weight: bold; color: var(--secondary-color);">ข้อที่ <span
+                            id="current-q">1</span>/<span id="total-q">20</span></span>
+                </div>
+                <!-- <div class="timer">00:00</div> Timer placeholder if needed -->
+            </div>
+
+            <div class="question-box" id="question-text">
+                คำถามจะปรากฏที่นี่...
+            </div>
+
+            <div class="options-grid" id="options-container">
+                <!-- Options injected by JS -->
+            </div>
+
+            <div class="quiz-controls">
+                <button id="prev-btn" class="btn" style="background: #eee; color: #333;" disabled>ย้อนกลับ</button>
+                <button id="next-btn" class="btn btn-primary">ถัดไป</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="quiz-result" class="text-center"
+            style="max-width: 600px; margin: 0 auto; padding: 3rem; background: white; border-radius: 20px; box-shadow: var(--shadow);">
+            <i class="fas fa-trophy" style="font-size: 5rem; color: #f1c40f; margin-bottom: 2rem;"></i>
+            <h1 class="mb-2">สรุปผลคะแนน</h1>
+
+            <div class="score-display mb-2">
+                คุณได้คะแนน <span id="final-score">0</span> / <span id="final-total">20</span>
+            </div>
+
+            <p id="feedback-text" style="margin-bottom: 2rem;">ยอดเยี่ยมมาก! พยายามต่อไปนะ</p>
+
+            <button onclick="location.reload()" class="btn btn-primary">ทำแบบทดสอบอีกครั้ง</button>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2024 วิทยาการคำนวณ ม.4 | สร้างสรรค์เพื่อการเรียนรู้</p>
+    </footer>
+
+    <!-- Data and Logic -->
+    <script src="js/quiz-data.js"></script>
+    <script src="js/quiz-app.js"></script>
+</body>
+
+</html>
